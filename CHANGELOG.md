@@ -1,8 +1,12 @@
 # Changelog
 
-## 0.1.32RC (0.1.32rc2) - 2026-12-05
+## 0.1.32RC (0.1.32rc3) - 2026-12-05
 
 Regular GitHub release; the comparable HA version retains its RC identifier.
+
+- Wait for ResizeObserver layout completion in browser regression tests instead
+  of assuming viewport resizing updates the grid synchronously. Runtime layout
+  and controls are unchanged. The earlier rc2 tag did not publish a release.
 
 - Allow an explicit `http://` address when switching an existing MCU from HTTPS
   back to HTTP. Clear a submitted certificate fingerprint before validation and

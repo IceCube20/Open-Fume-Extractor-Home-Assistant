@@ -52,7 +52,7 @@ MQTT Discovery does not need to be enabled for this native integration.
 
 ### Optional MCU HTTPS
 
-Version 0.1.32rc2 supports optional MCU HTTPS builds. When switching
+Version 0.1.32rc3 supports optional MCU HTTPS builds. When switching
 back to an HTTP firmware, reconfigure the existing integration with an explicit
 `http://` address. This clears the stored certificate fingerprint; the MCU identity
 is still checked, and devices and entities are preserved. HTTPS never falls back
@@ -156,7 +156,7 @@ lovelace:
 Use the unversioned URL there and fully reload the browser after updates.
 If automatic registration fails, a manual storage-mode fallback is available
 under **Settings > Dashboards > Resources** (Advanced Mode): add/update
-`/open_fume_extractor/ofe-cards.js?v=0.1.32rc2` as a JavaScript module, not a second
+`/open_fume_extractor/ofe-cards.js?v=0.1.32rc3` as a JavaScript module, not a second
 duplicate entry. Check HA logs for the underlying resource-registration error.
 
 ## Automatic dashboard
