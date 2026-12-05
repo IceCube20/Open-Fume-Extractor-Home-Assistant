@@ -81,7 +81,7 @@ jobs:
         with:
           name: Open Fume Extractor HA ${{ steps.metadata.outputs.title }}
           body_path: CHANGELOG.md
-          prerelease: ${{ contains(github.ref_name, 'rc') || contains(github.ref_name, 'beta') || contains(github.ref_name, 'alpha') }}
-          make_latest: false
+          prerelease: false
+          make_latest: true
           fail_on_unmatched_files: true
           files: dist/open-fume-extractor-ha-*.zip
