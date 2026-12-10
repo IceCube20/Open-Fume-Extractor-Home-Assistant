@@ -123,7 +123,7 @@ class ModelTests(unittest.TestCase):
 
     def test_leds_missing_invalid_or_offline_are_not_invented(self):
         self.assertNotIn(MASTER + ":led_ofe", model.build_specs(MASTER, {}, {}))
-        for event in (-1, 14, None, True, "1"):
+        for event in (-1, 15, None, True, "1"):
             with self.subTest(event=event):
                 led = model.build_specs(MASTER, {"master_led_ofe_event": event}, {})[MASTER + ":led_ofe"]
                 self.assertFalse(led.valid)
@@ -134,7 +134,7 @@ class ModelTests(unittest.TestCase):
             self.assertFalse(specs[MODULE + ":led_ofe"].valid)
 
     def test_all_led_events_are_read_only_with_valid_styles(self):
-        for event in range(14):
+        for event in range(15):
             spec = model.build_specs(MASTER, {"master_led_evt_event": event}, {})[MASTER + ":led_evt"]
             self.assertTrue(spec.valid)
             self.assertEqual(spec.platform, "sensor")
@@ -142,6 +142,35 @@ class ModelTests(unittest.TestCase):
             self.assertRegex(spec.attributes["ofe_led_color"], r"^#[0-9a-f]{6}$")
             self.assertEqual(spec.attributes["ofe_led_event"], event)
 
+
+    def test_locate_event_uses_reported_blue_white_blink_for_every_module(self):
+        for language in ("de", "en"):
+            for module_type in (1, 2, 3, 5, 6, 7, 8, 9):
+                with self.subTest(language=language, module_type=module_type):
+                    state = {"ui_lang": language, "modules": [{"uid": MODULE, "type": module_type,
+                        "online": True, "led_status_valid": True, "eco_mode": True,
+                        "led_ofe_event": 1, "led_evt_event": 14}]}
+                    specs = model.build_specs(MASTER, state, {})
+                    led = specs[MODULE + ":led_evt"]
+                    self.assertTrue(led.valid)
+                    self.assertEqual(led.value, "Lokalisierung" if language == "de" else "Locating")
+                    self.assertEqual(led.attributes["ofe_led_event"], 14)
+                    self.assertEqual(led.attributes["ofe_led_effect"], "bluewhiteblink")
+                    self.assertEqual(led.attributes["ofe_led_color"], "#0024ff")
+                    self.assertEqual(led.attributes["ofe_led_period_ms"], 600)
+                    self.assertEqual(specs[MODULE + ":led_ofe"].attributes["ofe_led_effect"], "purplewhite")
+                    state["status_led_enabled"] = False
+                    led = model.build_specs(MASTER, state, {})[MODULE + ":led_evt"]
+                    self.assertEqual(led.attributes["ofe_led_effect"], "off")
+                    self.assertFalse(led.attributes["ofe_led_enabled"])
+                    state["modules"][0]["online"] = False
+                    self.assertFalse(model.build_specs(MASTER, state, {})[MODULE + ":led_evt"].valid)
+
+    def test_locate_does_not_override_reported_critical_or_update_events(self):
+        for event, effect in ((13, "double"), (5, "bluewhite"), (6, "whitebreath")):
+            specs = self.module_specs({"locate_active": True, "led_status_valid": True,
+                                       "led_evt_event": event})
+            self.assertEqual(specs[MODULE + ":led_evt"].attributes["ofe_led_effect"], effect)
 
     def test_feedback_uses_integer_percent_and_zero_display_precision(self):
         for raw, expected in ((0, 0), (554, 55), (555, 56), (556, 56), (1000, 100)):

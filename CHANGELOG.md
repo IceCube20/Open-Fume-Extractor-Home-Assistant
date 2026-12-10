@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.32RC (0.1.32rc4) - 2026-12-10
+
+- Recognize reported LED event 14 (module location) instead of marking the
+  EVT LED unavailable. Show a blue/white alternating blink, 300 ms per color,
+  matching MCU/module firmware and the MCU web interface.
+- Preserve offline/disabled LED behavior, existing event IDs and reduced-motion
+  preferences. Update the frontend resource version to invalidate old bundles.
+
 ## 0.1.32RC (0.1.32rc3) - 2026-12-05
 
 Regular GitHub release; the comparable HA version retains its RC identifier.

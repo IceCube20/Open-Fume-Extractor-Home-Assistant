@@ -880,6 +880,7 @@ def led_specs(uid: str, data: dict, master: bool, enabled: bool, german: bool):
         ("Dauerbetrieb", "Continuous", "#0046ff", "blink", 1000),
         ("Warnung", "Warning", "#ffaa00", "blink", 1000),
         ("Kritischer Fehler", "Critical", "#ff0000", "double", 900),
+        ("Lokalisierung", "Locating", "#0024ff", "bluewhiteblink", 600),
     )
     prefix = "master_led_" if master else "led_"
     valid = master or bool(data.get("online") and data.get("led_status_valid"))

@@ -299,8 +299,10 @@ or profile values. Click a value to open its HA more-info dialog. A power bar
 is shown directly below the power value when a valid percentage is available.
 Compact device headers and separated summary values follow HA's light/dark theme.
 OFE and EVT indicators mirror the master's LED event colors/effects, including
-the white/purple OFE power-saving effect. Two read-only LED sensors per device
-also expose the event as text, with color/effect metadata for dashboards and
+the white/purple OFE power-saving effect. Module location (event 14) alternates
+the EVT indicator blue/white every 300 ms, using the firmware's 600 ms cycle.
+No additional polling is required. Two read-only LED sensors per device also
+expose the event as text, with color/effect metadata for dashboards and
 automations. These sensors do not require developer mode. Missing/invalid LED
 telemetry and offline devices are shown without animation; global LED disable
 turns the indicators off. Click an indicator to open the corresponding sensor.

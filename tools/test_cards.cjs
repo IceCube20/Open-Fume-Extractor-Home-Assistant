@@ -129,6 +129,34 @@ async function host(page, lang, dark, icons) {
   await settle(page);
 }
 
+async function testLocate(page) {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const result=await page.evaluate(()=>{
+    const state=window.hass.states['sensor.fan_led_evt'];
+    const previous=structuredClone(state);
+    state.state='Lokalisierung';
+    Object.assign(state.attributes,{ofe_led_event:14,ofe_led_effect:'bluewhiteblink',ofe_led_color:'#0024ff',ofe_led_period_ms:600});
+    const card=document.querySelector('ofe-module-card');card.hass=window.hass;
+    const led=card._panels[0].root.querySelector('[data-channel="evt"]');
+    const style=getComputedStyle(led),animation=led.getAnimations()[0];
+    const result={effect:led.dataset.effect,name:style.animationName,duration:style.animationDuration};
+    if(animation){
+      animation.pause();
+      result.colors=[150,450].map(time=>{animation.currentTime=time;return getComputedStyle(led).color;});
+    }
+    card.hass={...window.hass};
+    result.stable=led===card._panels[0].root.querySelector('[data-channel="evt"]');
+    state.attributes.ofe_led_enabled=false;card.hass=window.hass;
+    result.disabled=led.dataset.live==='false'&&getComputedStyle(led).animationName==='none';
+    window.hass.states['sensor.fan_led_evt']=previous;card.hass=window.hass;
+    result.stopped=led.dataset.effect==='blink';
+    return result;
+  });
+  assert.deepEqual(result,{effect:'bluewhiteblink',name:'led-bluewhite-blink',duration:'0.6s',
+    colors:['rgb(0, 36, 255)','rgb(255, 255, 255)'],stable:true,disabled:true,stopped:true});
+  await page.emulateMedia({reducedMotion:'reduce'});
+}
+
 async function testDashboard(page) {
   const result=await page.evaluate(async()=>{
     const Strategy=customElements.get('ll-strategy-dashboard-ofe-dashboard');
@@ -211,6 +239,7 @@ async function testDashboard(page) {
       const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});
       const errors=[];page.on('pageerror',error=>errors.push(error.message));
       await host(page,lang,dark,icons);
+      if(lang==='de'&&dark&&[390,1440].includes(width))await testLocate(page);
       assert.deepEqual(errors,[]);
       const geometry=await page.evaluate(()=>{
         const issues=[];
