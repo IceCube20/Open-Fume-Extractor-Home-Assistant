@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.33RC (0.1.33rc2) - 2026-12-10
+
+- Place Locating and Connection monitoring in the device Diagnostics section,
+  matching Restart, instead of the normal controls. OFE cards show them only
+  when Show diagnostics is enabled. Entity IDs and commands are unchanged.
+- Match MQTT diagnostic classification supplied by MCU 2.1.87RC. The native
+  switches continue to work with MCU 2.1.86RC or newer.
+
 ## 0.1.33RC (0.1.33rc1) - 2026-12-10
 
 - Add module locating and connection-monitoring switches to supported module

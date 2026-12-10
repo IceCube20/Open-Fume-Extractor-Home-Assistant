@@ -38,7 +38,8 @@ class ModelTests(unittest.TestCase):
                         self.assertEqual(locate.valid, online)
                         self.assertEqual(locate.name, 'Lokalisierung' if language == 'de' else 'Locating')
                         self.assertEqual(locate.icon, 'mdi:crosshairs-gps')
-                        self.assertEqual(locate.group, 'controls')
+                        self.assertTrue(locate.diagnostic)
+                        self.assertEqual(locate.group, 'diagnostics')
                         key = MODULE + ':connection_warnings'
                         self.assertEqual(key in specs, module['connection_warnings_supported'])
                         if key in specs:
@@ -49,6 +50,8 @@ class ModelTests(unittest.TestCase):
                             self.assertEqual(warning.valid, online)
                             self.assertEqual(warning.name, 'Verbindungsüberwachung' if language == 'de' else 'Connection monitoring')
                             self.assertEqual(warning.icon, 'mdi:lan-connect')
+                            self.assertTrue(warning.diagnostic)
+                            self.assertEqual(warning.group, 'diagnostics')
 
     def test_module_management_requires_new_mcu_api_and_valid_reported_state(self):
         module = {'uid': MODULE, 'online': True, 'locate_supported': True,

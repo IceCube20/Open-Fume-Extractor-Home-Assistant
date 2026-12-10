@@ -38,9 +38,9 @@ function fixture(lang) {
     entity(uid,type,'mode',label('Automatisch','Automatic'),label('Modus','Mode'),'controls',
       {options:[label('Automatisch','Automatic'),label('Manuell','Manual')]},'select');
     if(uid!=='master')entity(uid,type,'locate',uid==='weller'?'unavailable':'off',label('Lokalisierung','Locating'),
-      'controls',{icon:'mdi:crosshairs-gps'},'switch');
+      'diagnostics',{icon:'mdi:crosshairs-gps'},'switch');
     if([1,5,7,8,9].includes(type))entity(uid,type,'connection_warnings',uid==='weller'?'unavailable':'on',
-      label('Verbindungs\u00fcberwachung','Connection monitoring'),'controls',{icon:'mdi:lan-connect'},'switch');
+      label('Verbindungs\u00fcberwachung','Connection monitoring'),'diagnostics',{icon:'mdi:lan-connect'},'switch');
   }
   entity('master',0,'output_power',42,label('Leistung','Power'),'status',{unit_of_measurement:'%',icon:'mdi:fan'});
   entity('master',0,'feedback_rpm',2460,label('Drehzahl','Fan speed'),'status',{unit_of_measurement:'rpm',icon:'mdi:fan'});
@@ -131,6 +131,15 @@ async function host(page, lang, dark, icons) {
     const overview=document.createElement('ofe-overview-card');overview.setConfig(window.dashboard.views[0].cards[0]);overview.hass=window.hass;document.querySelector('#overview').append(overview);
   },{states:fixture(lang),lang});
   await settle(page);
+  const managementHidden=()=>{
+    const card=document.querySelector('ofe-overview-card');
+    return card._children.every(child=>!child._config.entities.some(item=>
+      item.entity?.endsWith('_locate')||item.entity?.endsWith('_connection_warnings')));
+  };
+  assert(await page.evaluate(managementHidden),'Management switches are hidden when diagnostics are disabled');
+  await page.locator('ofe-overview-card').evaluate(el=>el.setConfig({...el._config,show_diagnostics:true}));
+  await page.waitForFunction(()=>document.querySelector('ofe-overview-card')._children.some(child=>
+    child._config.entities.some(item=>item.entity==='switch.fan_locate')));
   assert(await page.evaluate(()=>{
     const card=document.querySelector('ofe-overview-card');
     return card._panels.every((panel,index)=>{
@@ -139,7 +148,9 @@ async function host(page, lang, dark, icons) {
       const monitoring=entities.some(item=>item.entity===`switch.${panel.uid}_connection_warnings`);
       return locate===(panel.uid!=='master')&&monitoring===['fae','usb','weller','universal','modbus'].includes(panel.uid);
     });
-  }),'Supported management switches appear without enabling diagnostics');
+  }),'Supported management switches appear in diagnostics');
+  await page.locator('ofe-overview-card').evaluate(el=>el.setConfig({...el._config,show_diagnostics:false}));
+  await page.waitForFunction(managementHidden);
 }
 
 async function testLocate(page) {

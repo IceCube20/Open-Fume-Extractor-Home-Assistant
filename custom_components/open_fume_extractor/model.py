@@ -1030,12 +1030,12 @@ def build_specs(master_uid: str, state: dict, definitions: dict[str, list]) -> d
             if module.get("locate_supported"):
                 add(Spec(uid, "locate", "switch", "Locating", module.get("locate_active"),
                          valid=online and isinstance(module.get("locate_active"), bool),
-                         action="module_locate", argument="enabled"))
+                         action="module_locate", argument="enabled", diagnostic=True))
             if module.get("connection_warnings_supported"):
                 add(Spec(uid, "connection_warnings", "switch", "Connection monitoring",
                          module.get("connection_warnings_enabled"),
                          valid=online and isinstance(module.get("connection_warnings_enabled"), bool),
-                         action="connection_warnings", argument="enabled"))
+                         action="connection_warnings", argument="enabled", diagnostic=True))
         if module.get("type") == 6:
             add(Spec(uid, "brightness", "number", "Brightness", module.get("display_brightness_pct"), telemetry,
                      "%", "display", "brightness", minimum=10, maximum=100))
