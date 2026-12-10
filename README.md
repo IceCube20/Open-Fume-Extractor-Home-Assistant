@@ -50,6 +50,12 @@ The master and supported modules are created automatically. The native polling
 interval is configurable from **0.5 to 60 seconds** in the integration options.
 MQTT Discovery does not need to be enabled for this native integration.
 
+MCU **2.1.86RC or newer** also provides **Locating** and **Connection monitoring**
+switches for supported modules. Both appear in the existing OFE device cards;
+locating can be switched on and off, and offline modules cannot be controlled.
+Connection monitoring only mutes optional peripheral-link warnings, not errors
+on a required main output.
+
 ### Optional MCU HTTPS
 
 Version 0.1.32rc3 supports optional MCU HTTPS builds. When switching
@@ -156,7 +162,7 @@ lovelace:
 Use the unversioned URL there and fully reload the browser after updates.
 If automatic registration fails, a manual storage-mode fallback is available
 under **Settings > Dashboards > Resources** (Advanced Mode): add/update
-`/open_fume_extractor/ofe-cards.js?v=0.1.32rc4` as a JavaScript module, not a second
+`/open_fume_extractor/ofe-cards.js?v=0.1.33rc1` as a JavaScript module, not a second
 duplicate entry. Check HA logs for the underlying resource-registration error.
 
 ## Automatic dashboard

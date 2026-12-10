@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.33RC (0.1.33rc1) - 2026-12-10
+
+- Add module locating and connection-monitoring switches to supported module
+  devices and their existing dashboard control groups, in German and English.
+- Read back both settings from the MCU; offline modules remain unavailable.
+  Commands retain hardware UID/address validation and OTA exclusion.
+- Require MCU 2.1.86RC for these new controls. Earlier MCU firmware does not
+  advertise the API feature and keeps its existing entities unchanged.
+- Connection monitoring only mutes optional peripheral connection warnings;
+  required-output errors and other faults remain active.
+
 ## 0.1.32RC (0.1.32rc4) - 2026-12-10
 
 - Recognize reported LED event 14 (module location) instead of marking the

@@ -25,6 +25,16 @@ identities; changing an alias or bus address does not create new entities.
 
 ## Included entities and controls
 
+With MCU 2.1.86RC or newer, supported modules expose **Locating**
+(**Lokalisierung**) and **Connection monitoring** (**Verbindungsüberwachung**)
+switches. Locating can be started and stopped, including on displays; connection
+monitoring is offered only for modules with the corresponding peripheral link.
+Both use MCU readback and are unavailable while the OFE module is offline.
+They appear in the existing control groups, without additional polling.
+Disabling connection monitoring mutes optional link warnings, not errors on a
+required main output or unrelated faults. Earlier MCU firmware keeps its
+existing entities without these new switches.
+
 - Master power, output feedback, activity, alarms, afterrun and power-saving status.
 - Suction level, custom power, work/stand afterrun, stand intakes and Continuous.
 - Main input/output selection and global status-LED enable/brightness controls.

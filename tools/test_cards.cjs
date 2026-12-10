@@ -37,6 +37,10 @@ function fixture(lang) {
     entity(uid,type,'setpoint',42,label('Leistung','Power'),'controls',{unit_of_measurement:'%',min:0,max:100},'number');
     entity(uid,type,'mode',label('Automatisch','Automatic'),label('Modus','Mode'),'controls',
       {options:[label('Automatisch','Automatic'),label('Manuell','Manual')]},'select');
+    if(uid!=='master')entity(uid,type,'locate',uid==='weller'?'unavailable':'off',label('Lokalisierung','Locating'),
+      'controls',{icon:'mdi:crosshairs-gps'},'switch');
+    if([1,5,7,8,9].includes(type))entity(uid,type,'connection_warnings',uid==='weller'?'unavailable':'on',
+      label('Verbindungs\u00fcberwachung','Connection monitoring'),'controls',{icon:'mdi:lan-connect'},'switch');
   }
   entity('master',0,'output_power',42,label('Leistung','Power'),'status',{unit_of_measurement:'%',icon:'mdi:fan'});
   entity('master',0,'feedback_rpm',2460,label('Drehzahl','Fan speed'),'status',{unit_of_measurement:'rpm',icon:'mdi:fan'});
@@ -127,6 +131,15 @@ async function host(page, lang, dark, icons) {
     const overview=document.createElement('ofe-overview-card');overview.setConfig(window.dashboard.views[0].cards[0]);overview.hass=window.hass;document.querySelector('#overview').append(overview);
   },{states:fixture(lang),lang});
   await settle(page);
+  assert(await page.evaluate(()=>{
+    const card=document.querySelector('ofe-overview-card');
+    return card._panels.every((panel,index)=>{
+      const entities=card._children[index]._config.entities;
+      const locate=entities.some(item=>item.entity===`switch.${panel.uid}_locate`);
+      const monitoring=entities.some(item=>item.entity===`switch.${panel.uid}_connection_warnings`);
+      return locate===(panel.uid!=='master')&&monitoring===['fae','usb','weller','universal','modbus'].includes(panel.uid);
+    });
+  }),'Supported management switches appear without enabling diagnostics');
 }
 
 async function testLocate(page) {
@@ -230,7 +243,7 @@ async function testDashboard(page) {
   const mdiPath=process.env.OFE_MDI_MODULE;
   if(!mdiPath)throw new Error('Set OFE_MDI_MODULE to @mdi/js mdi.js (ES module) for visual tests.');
   const mdi=await import('data:text/javascript;base64,'+fs.readFileSync(path.resolve(mdiPath)).toString('base64'));
-  const names=['Gauge','Fan','TimerOutline','TimerSand','BellAlertOutline','CheckCircleOutline','HelpCircleOutline','Sprout','SerialPort','UsbPort','ElectricSwitch','Monitor','Chip','LanConnect','LanDisconnect','Wifi','SolderingIron','CarBrakeParking','AirFilter'];
+  const names=['Gauge','Fan','TimerOutline','TimerSand','BellAlertOutline','CheckCircleOutline','HelpCircleOutline','Sprout','SerialPort','UsbPort','ElectricSwitch','Monitor','Chip','LanConnect','LanDisconnect','Wifi','SolderingIron','CarBrakeParking','AirFilter','CrosshairsGps'];
   const icons=Object.fromEntries(names.map(name=>['mdi'+name,mdi['mdi'+name]]));
   const browser=await chromium.launch({headless:true,executablePath:process.env.OFE_BROWSER_EXECUTABLE});
   const output=path.join(root,'tests/artifacts/cards');fs.mkdirSync(output,{recursive:true});

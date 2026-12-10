@@ -20,6 +20,51 @@ def definition(typ="number", mode="rw", **meta):
 
 
 class ModelTests(unittest.TestCase):
+    def test_module_management_switches_follow_support_state_and_language(self):
+        for typ in (1, 2, 3, 5, 6, 7, 8, 9):
+            for language in ('de', 'en'):
+                for online in (False, True):
+                    for active in (False, True):
+                        module = {'uid': MODULE, 'type': typ, 'online': online,
+                                  'locate_supported': True, 'locate_active': active,
+                                  'connection_warnings_supported': typ in (1, 5, 7, 8, 9),
+                                  'connection_warnings_enabled': not active}
+                        state = {'ha_module_controls': True, 'ui_lang': language, 'modules': [module]}
+                        specs = model.build_specs(MASTER, state, {})
+                        locate = specs[MODULE + ':locate']
+                        self.assertEqual((locate.platform, locate.action, locate.argument),
+                                         ('switch', 'module_locate', 'enabled'))
+                        self.assertEqual(locate.value, active)
+                        self.assertEqual(locate.valid, online)
+                        self.assertEqual(locate.name, 'Lokalisierung' if language == 'de' else 'Locating')
+                        self.assertEqual(locate.icon, 'mdi:crosshairs-gps')
+                        self.assertEqual(locate.group, 'controls')
+                        key = MODULE + ':connection_warnings'
+                        self.assertEqual(key in specs, module['connection_warnings_supported'])
+                        if key in specs:
+                            warning = specs[key]
+                            self.assertEqual((warning.platform, warning.action, warning.argument),
+                                             ('switch', 'connection_warnings', 'enabled'))
+                            self.assertEqual(warning.value, not active)
+                            self.assertEqual(warning.valid, online)
+                            self.assertEqual(warning.name, 'Verbindungsüberwachung' if language == 'de' else 'Connection monitoring')
+                            self.assertEqual(warning.icon, 'mdi:lan-connect')
+
+    def test_module_management_requires_new_mcu_api_and_valid_reported_state(self):
+        module = {'uid': MODULE, 'online': True, 'locate_supported': True,
+                  'connection_warnings_supported': True}
+        for support in (None, False, 'true', True):
+            state = {'ha_module_controls': support, 'modules': [module]}
+            specs = model.build_specs(MASTER, state, {})
+            for key in ('locate', 'connection_warnings'):
+                self.assertEqual(MODULE + ':' + key in specs, support is True)
+                if support is True:
+                    self.assertFalse(specs[MODULE + ':' + key].valid)
+        module.update(locate_supported=False, connection_warnings_supported=False)
+        specs = model.build_specs(MASTER, {'ha_module_controls': True, 'modules': [module]}, {})
+        self.assertNotIn(MODULE + ':locate', specs)
+        self.assertNotIn(MODULE + ':connection_warnings', specs)
+
     def test_mcu_network_diagnostic_updates_without_identity_change(self):
         for language in ("de", "en"):
             for developer in (False, True):
