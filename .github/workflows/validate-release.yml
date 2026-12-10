@@ -38,7 +38,8 @@ jobs:
         with:
           category: integration
   cards:
-    runs-on: ubuntu-latest
+    # Keep Playwright browser dependencies on a supported, stable runner image.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
