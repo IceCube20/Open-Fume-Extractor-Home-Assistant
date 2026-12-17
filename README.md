@@ -57,6 +57,13 @@ locating can be switched on and off, and offline modules cannot be controlled.
 Connection monitoring only mutes optional peripheral-link warnings, not errors
 on a required main output.
 
+With MCU **2.1.90RC** and updated display firmware, supported displays also offer
+an **Orientation / Ausrichtung** select for **0 or 180 degrees**. The setting is
+stored on the display and applied with a brief blanking/full redraw, without a
+normal display or MCU restart. Pending and active orientation are exposed as
+entity attributes. RGB DIRECT profiles use FULL at 180 degrees, which can reduce
+frame rate. Older display firmware does not expose this new control.
+
 ### Optional MCU HTTPS
 
 Version 0.1.32rc3 supports optional MCU HTTPS builds. When switching
@@ -163,7 +170,7 @@ lovelace:
 Use the unversioned URL there and fully reload the browser after updates.
 If automatic registration fails, a manual storage-mode fallback is available
 under **Settings > Dashboards > Resources** (Advanced Mode): add/update
-`/open_fume_extractor/ofe-cards.js?v=0.1.33rc2` as a JavaScript module, not a second
+`/open_fume_extractor/ofe-cards.js?v=0.1.34rc1` as a JavaScript module, not a second
 duplicate entry. Check HA logs for the underlying resource-registration error.
 
 ## Automatic dashboard

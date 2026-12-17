@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.34RC (0.1.34rc1) - 2026-12-17
+
+- Add a capability-gated display Orientation / Ausrichtung select for 0 or
+  180 degrees, with active orientation and pending state attributes.
+- Requires MCU 2.1.90RC and compatible updated display firmware. The display
+  stores the setting and performs a live full redraw instead of a normal reboot.
+  Existing entities and unsupported/older displays are unchanged.
+- RGB DIRECT profiles use FULL at 180 degrees; hardware frame-rate and touch
+  validation remains a firmware-side qualification step.
+
 ## 0.1.33RC (0.1.33rc2) - 2026-12-10
 
 - Place Locating and Connection monitoring in the device Diagnostics section,

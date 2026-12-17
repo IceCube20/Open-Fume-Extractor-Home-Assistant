@@ -254,6 +254,7 @@ def presentation(spec: Spec) -> None:
         "main_input": "source-branch", "main_output": "fan", "main_power": "fan",
         "weller_speed": "fan", "brightness": "brightness-6", "display_language": "translate",
         "display_theme": "theme-light-dark", "display_screensaver_min": "monitor-screenshot",
+        "display_rotation": "rotate-right",
         "backlight_mode": "lightbulb-auto-outline", "backlight_timeout": "timer-outline",
         "backlight_on": "lightbulb-outline",
         "jbc_usb_station_error": "alert-circle-outline", "error": "alert-circle-outline",
@@ -340,6 +341,7 @@ def mqtt_presentation(spec: Spec, state: dict, master_uid: str) -> None:
         "main_power": ("Leistung", "Power"), "brightness": ("Helligkeit", "Brightness"),
         "display_language": ("Sprache", "Language"), "display_theme": ("Farbschema", "Theme"),
         "display_screensaver_min": ("Ruhemodus", "Screensaver"), "restart": ("Neustart", "Restart"),
+        "display_rotation": ("Ausrichtung", "Orientation"),
         "backlight_mode": ("Beleuchtung ausschalten", "Backlight off"),
         "backlight_timeout": ("Beleuchtung Wartezeit", "Backlight delay"),
         "backlight_on": ("Hintergrundbeleuchtung", "Backlight"),
@@ -725,6 +727,15 @@ def module_specs(uid: str, module: dict, online: bool, definitions: list):
             value = options[values.index(raw)] if raw in values else None
             yield Spec(uid, key, "select", name, value, valid, action="display", argument=argument,
                        options=options, option_values=values)
+        if module.get("display_rotation_supported"):
+            raw = str(module.get("display_rotation"))
+            values = ("0", "180")
+            options = ("0\N{DEGREE SIGN}", "180\N{DEGREE SIGN}")
+            value = options[values.index(raw)] if raw in values else None
+            yield Spec(uid, "display_rotation", "select", "Orientation", value, valid and raw in values,
+                       action="display", argument="rotation", options=options, option_values=values,
+                       attributes={"active_degrees": module.get("display_rotation_active"),
+                                   "pending": bool(module.get("display_rotation_pending"))})
         if module.get("display_backlight_supported"):
             options = ("Off", "Only in power saving", "Always")
             mode = module.get("display_backlight_mode")

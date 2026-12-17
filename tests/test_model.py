@@ -656,6 +656,28 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(specs[MODULE + ":display_screensaver_min"].value, "5 min")
         self.assertEqual(specs[MODULE + ":display_screensaver_min"].argument, "screensaver")
 
+    def test_display_rotation_supported_values_pending_and_legacy(self):
+        module = {"type": 6, "telemetry_valid": True, "display_rotation_supported": True,
+                  "display_rotation": 180, "display_rotation_active": 0, "display_rotation_pending": True}
+        spec = self.module_specs(module)[MODULE + ":display_rotation"]
+        self.assertEqual(spec.options, ("0\N{DEGREE SIGN}", "180\N{DEGREE SIGN}"))
+        self.assertEqual(spec.value, "180\N{DEGREE SIGN}")
+        self.assertEqual(spec.option_values, ("0", "180"))
+        self.assertEqual((spec.action, spec.argument, spec.icon), ("display", "rotation", "mdi:rotate-right"))
+        self.assertEqual(spec.attributes, {"active_degrees": 0, "pending": True})
+        self.assertTrue(spec.valid)
+        for invalid in (90, 255, None, False):
+            module["display_rotation"] = invalid
+            spec = self.module_specs(module)[MODULE + ":display_rotation"]
+            self.assertIsNone(spec.value)
+            self.assertFalse(spec.valid)
+        module["display_rotation"] = 0
+        module["online"] = False
+        self.assertFalse(self.module_specs(module)[MODULE + ":display_rotation"].valid)
+        for supported in (False, None):
+            module["display_rotation_supported"] = supported
+            self.assertNotIn(MODULE + ":display_rotation", self.module_specs(module))
+
     def test_heap_units_match_1024_divisor(self):
         specs = model.build_specs(MASTER, {"developer_mode": True, "heap_free": 102400, "modules": [
             {"uid": MODULE, "module_heap_free": 204800, "online": True, "telemetry_valid": True}]}, {})

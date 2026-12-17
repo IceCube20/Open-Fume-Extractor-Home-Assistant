@@ -42,7 +42,8 @@ existing entities without these new switches.
 - One master device and child devices for modules, with connection, firmware,
   CPU, uptime and transport diagnostics. Heap (KiB), minimum heap and maximum
   loop time are exposed only while the master's developer mode is enabled.
-- Display brightness, language, theme, screensaver and master/module restart.
+- Display brightness, language, theme, screensaver, supported 0/180-degree
+  orientation and master/module restart.
 - JBC FAE station connection, work/stand and identity.
 - JBC USB station identity/error, connection mode and class-specific port values:
   soldering temperatures/power/sleep countdown, hot-air flow/stop countdown,
